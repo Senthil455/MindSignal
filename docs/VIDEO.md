@@ -1,6 +1,7 @@
 # Explainer video
 
-`docs/video/mindsignal-explainer.mp4` — 2:46, 1920×1080, H.264 + AAC, 8 MB.
+`docs/video/mindsignal-explainer.mp4` — 2:46, 1920×1080, H.264 video + **48 kHz stereo AAC-LC**
+audio at −16.4 LUFS, 8 MB.
 
 An eight-scene explanation of the project, followed by footage of the application itself running,
 followed by a closing card. It is built entirely from this repository: the visuals are rendered
@@ -65,6 +66,19 @@ node scripts/video/build-video.mjs                     # ffmpeg → docs/video/*
   timeline with `adelay` + `amix`, normalises to −16 LUFS and fades in and out.
 
 `docs/video/build/` is scratch space and is git-ignored.
+
+## Audio note (worth knowing)
+
+`loudnorm` resamples its output to **96 kHz** internally. The first build of this video carried a
+96 kHz AAC track that some players render as silence — the file was correct and every decoder-based
+level check passed, but it played silent. The chain now ends with
+`aresample=48000,aformat=sample_rates=48000`, and `build-video.mjs` fails loudly if the final file's
+audio is not 48 kHz stereo or if any of six sampled windows is quieter than −45 dB. If playback is
+ever silent again, check the sample rate before assuming the mix is empty:
+
+```bash
+ffprobe -v error -select_streams a -show_entries stream=sample_rate,channels -of default=nw=1 docs/video/mindsignal-explainer.mp4
+```
 
 ## Known limitations
 

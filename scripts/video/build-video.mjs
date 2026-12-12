@@ -14,7 +14,7 @@
  *
  * Usage: node scripts/video/build-video.mjs
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -142,10 +142,13 @@ voiceQueue.forEach((entry, index) => {
 
 const totalSecondsFinal = closingStart + closingSeconds;
 const mixedInputs = voiceQueue.map((_, i) => `[v${i}]`).join("");
+// loudnorm resamples internally to 96 kHz, and some players treat 96 kHz AAC as
+// silence, so everything is forced back to 48 kHz at the end of the chain.
 const audioGraph =
   filters.join(";") +
   `;${mixedInputs}amix=inputs=${voiceQueue.length}:duration=longest:normalize=0,` +
-  `alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=11[aout]`;
+  `alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=11,` +
+  `aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[aout]`;
 
 const finalPath = path.join(OUT_DIR, "mindsignal-explainer.mp4");
 run([
@@ -162,9 +165,46 @@ run([
   "-pix_fmt", "yuv420p",
   "-c:a", "aac",
   "-b:a", "192k",
+  "-ar", "48000",
+  "-ac", "2",
   "-shortest",
   "-movflags", "+faststart",
   finalPath,
 ]);
 
-console.log(`\nwrote ${finalPath} (${totalSecondsFinal.toFixed(1)}s)`);
+// ---- verify the muxed audio is actually there and playable -----------------
+const probe = execFileSync("ffprobe", [
+  "-v", "error",
+  "-select_streams", "a:0",
+  "-show_entries", "stream=codec_name,sample_rate,channels",
+  "-of", "json",
+  finalPath,
+]);
+const audio = JSON.parse(probe.toString()).streams?.[0];
+if (!audio) throw new Error("no audio stream in the final file");
+if (Number(audio.sample_rate) !== 48000) {
+  throw new Error(`audio is ${audio.sample_rate} Hz, expected 48000 Hz`);
+}
+if (Number(audio.channels) !== 2) {
+  throw new Error(`audio has ${audio.channels} channels, expected 2`);
+}
+
+const probeWindows = [2, 30, 60, 90, 120, 158];
+for (const start of probeWindows) {
+  // volumedetect reports on stderr, so the output has to be read from there.
+  const probeRun = spawnSync(
+    "ffmpeg",
+    ["-ss", String(start), "-t", "3", "-i", finalPath, "-af", "volumedetect", "-f", "null", "-"],
+    { encoding: "utf8" },
+  );
+  const match = /mean_volume: (-?\d+(?:\.\d+)?) dB/.exec(probeRun.stderr ?? "");
+  const mean = match ? Number(match[1]) : null;
+  if (mean === null || mean < -45) {
+    throw new Error(`audio at ${start}s is silent or missing (mean ${mean} dB)`);
+  }
+}
+
+console.log(
+  `\nwrote ${finalPath} (${totalSecondsFinal.toFixed(1)}s, ${audio.codec_name} ` +
+    `${audio.sample_rate} Hz ${audio.channels}ch, narration verified at ${probeWindows.length} points)`,
+);
