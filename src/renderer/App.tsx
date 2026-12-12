@@ -122,6 +122,9 @@ export function App() {
   const enableCamera = useCallback(async () => {
     startAudio();
     go("setup");
+    // The setup screen's button doubles as "restart", so release any live
+    // session first — the adapter refuses a second concurrent start.
+    if (sensing.mode === "live") await sensing.stop();
     const ok = await sensing.startLive();
     if (ok) {
       setSession((current) =>

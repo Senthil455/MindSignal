@@ -163,9 +163,13 @@ function configurePermissions(): void {
     },
   );
 
-  session.defaultSession.setPermissionCheckHandler((_wc, permission, origin) => {
+  // The request handler above is the real gate. This check only has to avoid
+  // reporting "denied" for our own page: on file:// the origin can be empty or
+  // null, which would otherwise block an already-consented camera request.
+  session.defaultSession.setPermissionCheckHandler((webContents, permission) => {
     if (permission !== "media") return false;
-    return origin.startsWith("file://") || Boolean(process.env.VITE_DEV_SERVER_URL);
+    const url = webContents?.getURL() ?? "";
+    return url.startsWith("file://") || Boolean(process.env.VITE_DEV_SERVER_URL);
   });
 }
 
