@@ -80,7 +80,43 @@ function createWindow(): void {
     mainWindow = null;
   });
 
+  // Renderer diagnostics in development only — never in a packaged build.
+  if (isDev || process.env.MINDSIGNAL_SMOKE) {
+    mainWindow.webContents.on("console-message", (_event, level, message, line, source) => {
+      console.log(`[renderer:${level}] ${message} (${source}:${line})`);
+    });
+  }
+  mainWindow.webContents.on("did-fail-load", (_event, code, description) => {
+    console.error("[mindsignal] Renderer failed to load:", code, description);
+  });
+
   bindSensingBridge(mainWindow);
+  runSmokeCheckIfRequested(mainWindow);
+}
+
+/**
+ * Optional headless-ish smoke check used by `npm run smoke`. It reports what the
+ * renderer actually painted and then exits, so CI can catch a blank window.
+ */
+function runSmokeCheckIfRequested(win: BrowserWindow): void {
+  if (!process.env.MINDSIGNAL_SMOKE) return;
+  win.webContents.once("did-finish-load", () => {
+    setTimeout(() => {
+      win.webContents
+        .executeJavaScript(
+          `({
+            wordmark: document.querySelector('.wordmark')?.textContent ?? null,
+            buttons: document.querySelectorAll('button').length,
+            textLength: document.body.innerText.length,
+            bridge: typeof window.mindSignal !== 'undefined'
+          })`,
+          true,
+        )
+        .then((info: unknown) => console.log("[smoke]", JSON.stringify(info)))
+        .catch((error: unknown) => console.error("[smoke] failed", error))
+        .finally(() => setTimeout(() => app.quit(), 500));
+    }, 3500);
+  });
 }
 
 function hardenNavigation(): void {
