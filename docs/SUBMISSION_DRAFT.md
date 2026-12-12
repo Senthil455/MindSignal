@@ -3,9 +3,10 @@
 > **This file is the post.** Everything between the `---` markers below is the body, ready to
 > paste into DEV's editor. The lines above the first `---` are publishing metadata, not content.
 >
-> Before you paste: fill the remaining `[[...]]` gaps (upload link for the video, verified-live-signals
-> line) and attach a cover screenshot. The repo URL is filled in and confirmed public. Every other
-> claim in the body is checked against the code in this repo.
+> Before you paste: fill the one remaining `[[...]]` gap — the verified-live-signals line, which
+> describes what reported on your own machine and cannot be written from here. The repo URL is
+> filled in and confirmed public, the video is linked, the cover and every screenshot are in
+> `docs/media/`. Every other claim in the body is checked against the code in this repo.
 >
 > **Publishing notes**
 >
@@ -15,16 +16,19 @@
 > - Set the AI disclosure level in DEV before publishing. Only you can claim `no AI`
 >   (`some_ai` is right for a post you edit yourself; `fully_autonomous` if you publish mine
 >   untouched).
-> - Add a cover image — a frame of the live sensing screen or the final beacon. A post with a
->   cover gets noticeably more clicks in the challenge feed.
-> - Do not publish until a **real** live signal has been recorded into the video. The body says
->   "verified live" and it must be true. See the checklist at the bottom.
+> - **Images.** The cover is `docs/media/cover.png`; the six body images are the other files in
+>   `docs/media/`. The body embeds them from `raw.githubusercontent.com`, which renders directly in
+>   DEV's editor with no upload step — but only once those files are committed and pushed. If you
+>   would rather not push them, upload each one through DEV's image button and keep the captions.
+> - Either run one real session and fill the verified-signals line, or delete that line. The video
+>   and the screenshots are honest about running on demo signals; a placeholder left in the post
+>   would be the only inaccurate thing in it. See the checklist at the bottom.
 
 **Title:** MindSignal: The Last Signal — a game where your body runs the radio
 
 **Tags:** `presagechallenge` `electron` `javascript` `gamedev`
 
-**Cover:** `[[screenshot: sensing setup with live values]]`
+**Cover:** `docs/media/cover.png` (1000×420)
 
 ---
 
@@ -197,14 +201,50 @@ demo signals* in setup. Demo values are marked `DEMO DATA` on screen and tagged
 `source: "simulated"` in code — they are never presented as measurements, and they are never on by
 default. Every mission is playable either way.
 
-**Video:** `docs/video/mindsignal-explainer.mp4` — 2:46. An explainer built from the repo by
-`scripts/video/*` (deck rendered in Electron, app captured frame by frame, narration synthesised),
-followed by footage of the game with deliberately slow aim and a station coming back online on
-camera. `[[upload link]]`
+**Video:** <https://youtu.be/2ZUkWMDLbAw> — 2:46. Built from the repo by `scripts/video/*`: the
+deck is rendered in Electron, the app footage is captured frame by frame from the real build, and
+the narration is synthesised. It covers the design argument, the slow-signal problem and the
+derived-control solution, the signal engine, the Electron integration, consent and data handling,
+and then the game itself with the aim puzzle and a station coming back online.
 
-A separate live-signal demo — real readings, `LIVE` in the top bar, gameplay changing with the
-breathing sweep — still has to be recorded on a machine with a camera and a key. The explainer's
-sensing footage is demo data and is labelled as such throughout.
+The gameplay in that video runs on demo signals, labelled `DEMO DATA` in the top bar, in the
+signal panel and under the derived controls — it is not presented as SmartSpectra measurement.
+
+## Screenshots
+
+All six are captured from the running build and are unretouched. The gameplay frames run on demo
+signals, which is why the amber `DEMO DATA` pill is visible in them.
+
+![Title screen](https://raw.githubusercontent.com/Senthil455/MindSignal/main/docs/media/screenshot-title.png)
+
+*The title screen. It states what it is not — not a medical device, not a health assessment — before
+it offers a button.*
+
+![Consent screen](https://raw.githubusercontent.com/Senthil455/MindSignal/main/docs/media/screenshot-consent.png)
+
+*Consent. Camera access is one opt-in among three equal choices, and "Continue without camera" is a
+first-class path, not a fallback buried at the bottom.*
+
+![Sensing setup](https://raw.githubusercontent.com/Senthil455/MindSignal/main/docs/media/screenshot-sensing-setup.png)
+
+*Setup. Raw values and derived controls are shown in separate, separately described boxes. The
+derived panel is titled "computed by this app, not measurements".*
+
+![Network map](https://raw.githubusercontent.com/Senthil455/MindSignal/main/docs/media/screenshot-network-map.png)
+
+*The network map. Four of five stations locked; the mission brief and objectives sit beside the live
+signal panel, so the player can see what is driving the puzzle before they start it.*
+
+![Mission 01](https://raw.githubusercontent.com/Senthil455/MindSignal/main/docs/media/screenshot-mission-01.png)
+
+*Mission 01 mid-swing. The dish is being swung by hand, the receiver arc sits on the azimuth track
+underneath, and the "LIVE DRIVE" readout names the derived control behind the beam: pulse → carrier
+0.84.*
+
+![Station restored](https://raw.githubusercontent.com/Senthil455/MindSignal/main/docs/media/screenshot-station-restored.png)
+
+*The reward state. One station online, the next one unlocked, and no score or health summary anywhere
+on the screen.*
 
 ## What I would do next
 
@@ -217,11 +257,11 @@ progress ring.
 
 ## Pre-publish checklist
 
-- [ ] `[[demo video]]` and the verified-signals line filled in
-- [ ] Demo video is public, and shows a **real** live signal changing gameplay
-- [ ] Title screen / consent / live sensing / network map / mission / final beacon screenshots
-      captured from the running app
-- [ ] Cover image set on DEV
+- [ ] Verified-signals line filled in from a real session
+- [ ] Video link (`https://youtu.be/2ZUkWMDLbAw`) opens without a login
+- [ ] Cover uploaded: `docs/media/cover.png`
+- [ ] Screenshots uploaded (all in `docs/media/`): title, consent, sensing setup, network map,
+      mission 01, station restored
 - [ ] Four tags only, `presagechallenge` among them
 - [ ] AI disclosure level set in DEV
 - [ ] No API key, token or personal data in the post, screenshots or video

@@ -1,5 +1,7 @@
 # Explainer video
 
+**Published:** <https://youtu.be/2ZUkWMDLbAw>
+
 `docs/video/mindsignal-explainer.mp4` — 2:46, 1920×1080, H.264 video + **48 kHz stereo AAC-LC**
 audio at −16.4 LUFS, 8 MB.
 

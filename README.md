@@ -161,9 +161,11 @@ in-app under *Settings → Data handling details*.
 
 ## Video
 
-`docs/video/mindsignal-explainer.mp4` — a 2:46 explainer: eight narration scenes on the design and
-engineering, then footage of the application running, then the repo card. It is built from this
-repository by `scripts/video/*` (no screen recorder, no editor); see [`docs/VIDEO.md`](docs/VIDEO.md).
+**<https://youtu.be/2ZUkWMDLbAw>** — a 2:46 explainer: eight narration scenes on the design and
+engineering, then footage of the application running, then the repo card. Source file:
+`docs/video/mindsignal-explainer.mp4`. It is built from this repository by `scripts/video/*` (no
+screen recorder, no editor); see [`docs/VIDEO.md`](docs/VIDEO.md). Cover and screenshots live in
+`docs/media/`.
 
 The sensing footage in it is **demo data, labelled on screen**. The challenge demo still needs a
 real live-signal shot from a machine with a camera and an API key — target 2–3 minutes, shot list in
