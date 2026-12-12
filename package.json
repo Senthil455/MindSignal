@@ -1,0 +1,65 @@
+{
+  "name": "mindsignal-the-last-signal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MindSignal: The Last Signal - a human-sensing communication-repair game built on the Presage SmartSpectra SDK.",
+  "author": "MindSignal",
+  "license": "MIT",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build:renderer && npm run build:electron",
+    "build:renderer": "vite build",
+    "build:electron": "node scripts/build-electron.mjs",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "package:win": "npm run build && electron-builder --win --dir",
+    "package:linux": "npm run build && electron-builder --linux --dir"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.169.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  },
+  "build": {
+    "appId": "com.mindsignal.thelastsignal",
+    "productName": "MindSignal The Last Signal",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "extraResources": [
+        {
+          "from": "node_modules/@smartspectra/node-sdk-win32-${arch}/",
+          "to": "smartspectra/"
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "extraResources": [
+        {
+          "from": "node_modules/@smartspectra/node-sdk-linux-${arch}/",
+          "to": "smartspectra/"
+        }
+      ]
+    }
+  }
+}
