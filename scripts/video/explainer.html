@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MindSignal explainer</title>
+    <style>
+      :root {
+        --bg: #04070f;
+        --ink: #e8f1ff;
+        --dim: #8ea3bf;
+        --cyan: #5ee7ff;
+        --amber: #ffb13d;
+        --line: rgba(94, 231, 255, 0.16);
+        --panel: rgba(12, 22, 38, 0.72);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+      .grid-bg {
+        position: absolute; inset: -20%;
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 64px 64px;
+        transform: perspective(900px) rotateX(62deg) translateY(14%);
+        opacity: 0.5;
+        mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 72%);
+      }
+      .glow {
+        position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none;
+      }
+      .glow.a { width: 620px; height: 620px; left: -160px; top: -180px; background: rgba(46, 120, 190, 0.30); }
+      .glow.b { width: 520px; height: 520px; right: -140px; bottom: -160px; background: rgba(255, 177, 61, 0.14); }
+
+      .scene {
+        position: absolute; inset: 0;
+        padding: 84px 100px 108px;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .scene.active { display: flex; }
+
+      .eyebrow {
+        font-family: Consolas, monospace;
+        font-size: 17px; letter-spacing: 0.28em; text-transform: uppercase;
+        color: var(--cyan); opacity: 0.85; margin-bottom: 22px;
+      }
+      h1 { font-size: 76px; line-height: 1.04; font-weight: 650; letter-spacing: -0.02em; }
+      h2 { font-size: 52px; line-height: 1.1; font-weight: 620; letter-spacing: -0.015em; margin-bottom: 30px; }
+      p.lead { font-size: 27px; line-height: 1.5; color: var(--dim); max-width: 1080px; }
+      .accent { color: var(--cyan); }
+      .amber { color: var(--amber); }
+      .mono { font-family: Consolas, monospace; }
+
+      .cols { display: flex; gap: 44px; align-items: flex-start; }
+      .col { flex: 1; }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid rgba(94, 231, 255, 0.14);
+        border-radius: 16px;
+        padding: 26px 28px;
+      }
+      .card .k {
+        font-family: Consolas, monospace; font-size: 15px; letter-spacing: 0.22em;
+        text-transform: uppercase; color: var(--dim); margin-bottom: 12px;
+      }
+      .card .v { font-size: 30px; font-weight: 600; }
+
+      ul.plain { list-style: none; display: grid; gap: 20px; }
+      ul.plain li { font-size: 27px; line-height: 1.42; color: var(--ink); display: flex; gap: 16px; }
+      ul.plain li::before { content: "—"; color: var(--cyan); flex: none; }
+
+      table { width: 100%; border-collapse: collapse; font-size: 23px; }
+      th {
+        text-align: left; font-family: Consolas, monospace; font-size: 14px;
+        letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim);
+        padding: 0 0 14px; border-bottom: 1px solid rgba(94, 231, 255, 0.2); font-weight: 500;
+      }
+      td { padding: 15px 0; border-bottom: 1px solid rgba(94, 231, 255, 0.08); color: var(--ink); }
+      td.idx { width: 64px; color: var(--amber); font-family: Consolas, monospace; }
+      td.sig { color: var(--cyan); font-family: Consolas, monospace; font-size: 20px; }
+
+      pre {
+        background: rgba(6, 12, 22, 0.85);
+        border: 1px solid rgba(94, 231, 255, 0.16);
+        border-radius: 14px;
+        padding: 24px 26px;
+        font-family: Consolas, monospace;
+        font-size: 19px;
+        line-height: 1.55;
+        color: #c7dcf5;
+        overflow: hidden;
+      }
+      pre .c { color: #6f86a3; }
+      pre .s { color: var(--cyan); }
+      pre .n { color: var(--amber); }
+
+      .pipe { display: flex; align-items: center; gap: 0; margin-top: 10px; }
+      .node {
+        flex: 1; text-align: center; padding: 22px 10px;
+        border: 1px solid rgba(94, 231, 255, 0.2); border-radius: 12px;
+        background: rgba(10, 20, 34, 0.7);
+      }
+      .node .t { font-size: 20px; font-weight: 600; }
+      .node .s { font-family: Consolas, monospace; font-size: 13px; color: var(--dim); margin-top: 7px; letter-spacing: 0.06em; }
+      .arrow { width: 34px; text-align: center; color: var(--cyan); font-size: 20px; opacity: 0.7; }
+
+      .wordmark {
+        font-size: 96px; font-weight: 700; letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .wordmark span { color: var(--cyan); }
+      .tagline { font-size: 30px; color: var(--dim); margin-top: 14px; letter-spacing: 0.02em; }
+      .rule { width: 92px; height: 3px; background: var(--amber); margin: 30px 0; }
+
+      .hud {
+        position: absolute; left: 100px; right: 100px; bottom: 42px;
+        display: flex; justify-content: space-between;
+        font-family: Consolas, monospace; font-size: 14px; letter-spacing: 0.2em;
+        text-transform: uppercase; color: rgba(142, 163, 191, 0.65);
+      }
+      .bar {
+        position: absolute; left: 100px; right: 100px; bottom: 74px; height: 1px;
+        background: rgba(94, 231, 255, 0.12);
+      }
+      .bar i { display: block; height: 1px; background: var(--cyan); width: 0; }
+
+      @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      .scene.active .reveal { animation: rise 620ms cubic-bezier(.22,.61,.36,1) both; animation-delay: calc(var(--d, 0) * 1ms); }
+      .scene.active .fadein { animation: fade 900ms ease both; animation-delay: calc(var(--d, 0) * 1ms); }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="grid-bg"></div>
+      <div class="glow a"></div>
+      <div class="glow b"></div>
+
+      <!-- 1 -->
+      <section class="scene" id="s1">
+        <div class="wordmark reveal">MIND<span>SIGNAL</span></div>
+        <div class="rule reveal" style="--d: 260"></div>
+        <div class="tagline reveal" style="--d: 380">The Last Signal — a human-sensing communication-repair game</div>
+        <div class="eyebrow reveal" style="--d: 700; margin-top: 54px">
+          Presage SmartSpectra SDK Challenge &nbsp;·&nbsp; Round Two
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="scene" id="s2">
+        <div class="eyebrow reveal">The problem</div>
+        <h2 class="reveal" style="--d: 120">Most human-sensing demos are dashboards.</h2>
+        <div class="cols" style="margin-top: 18px">
+          <div class="col reveal" style="--d: 420">
+            <ul class="plain">
+              <li>A number</li>
+              <li>A sparkline</li>
+              <li>A confidence score</li>
+            </ul>
+            <p class="lead" style="margin-top: 30px">
+              It proves the measurement works. It doesn't make anyone feel anything.
+            </p>
+          </div>
+          <div class="col reveal" style="--d: 1200">
+            <div class="card" style="border-color: rgba(255,177,61,.35)">
+              <div class="k">So this inverts it</div>
+              <ul class="plain" style="gap: 16px">
+                <li>No health score</li>
+                <li>No physiological target</li>
+                <li>The signal is a control language</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="scene" id="s3">
+        <div class="eyebrow reveal">The game</div>
+        <h2 class="reveal" style="--d: 120">Five dark stations. Three puzzles. One operator.</h2>
+        <table class="reveal" style="--d: 520">
+          <tr><th>#</th><th>Station</th><th>Puzzle</th><th>Live signal</th></tr>
+          <tr><td class="idx">01</td><td>The Relay</td><td>Aim the dish and hold the arc</td><td class="sig">pulse → beam</td></tr>
+          <tr><td class="idx">02</td><td>Echo Array</td><td>Time a moving gate, three times</td><td class="sig">breathing → cadence</td></tr>
+          <tr><td class="idx">03</td><td>Split Frequency</td><td>Overlap two drifting waveforms</td><td class="sig">HRV → drift</td></tr>
+          <tr><td class="idx">04</td><td>Interference</td><td>Phase-correct, then push packets</td><td class="sig">both</td></tr>
+          <tr><td class="idx">05</td><td>Final Beacon</td><td>Aim, phase-lock, transmit</td><td class="sig">all three</td></tr>
+        </table>
+      </section>
+
+      <!-- 4 -->
+      <section class="scene" id="s4">
+        <div class="eyebrow reveal">The honest engineering problem</div>
+        <h2 class="reveal" style="--d: 120">These signals are slow.</h2>
+        <div class="cols">
+          <div class="col reveal" style="--d: 520">
+            <p class="lead">
+              Pulse is a 12-second average. HRV updates slower still. Neither can drive
+              frame-by-frame motion, and pretending otherwise feels broken.
+            </p>
+            <p class="lead" style="margin-top: 24px">
+              So each signal drives a <span class="accent">bounded parameter</span> that reads well at
+              low update rates — and every one has a mid-range fallback, so a dropout can never make
+              a puzzle unwinnable.
+            </p>
+          </div>
+          <div class="col reveal" style="--d: 1100">
+<pre><span class="c">// derived controls, not measurements</span>
+carrierIntensity:
+  pulse   === null ? <span class="n">0.55</span> : clamp(<span class="n">0.35</span> + pulse * <span class="n">0.65</span>, <span class="n">0.35</span>, <span class="n">1</span>),
+timingPeriodMs:
+  breath  === null ? <span class="n">2900</span> : clamp(<span class="n">3400</span> - breath * <span class="n">1200</span>, <span class="n">2200</span>, <span class="n">3400</span>),
+modulationDrift:
+  hrv     === null ? <span class="n">0.22</span> : clamp(<span class="n">0.1</span> + hrv * <span class="n">0.75</span>, <span class="n">0.1</span>, <span class="n">0.85</span>),</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="scene" id="s5">
+        <div class="eyebrow reveal">Between the SDK and the game</div>
+        <h2 class="reveal" style="--d: 120">A signal engine, not a black box.</h2>
+        <div class="pipe reveal" style="--d: 500">
+          <div class="node"><div class="t">Validate</div><div class="s">finite · plausible</div></div>
+          <div class="arrow">→</div>
+          <div class="node"><div class="t">Smooth</div><div class="s">EMA</div></div>
+          <div class="arrow">→</div>
+          <div class="node"><div class="t">Normalise</div><div class="s">session baseline</div></div>
+          <div class="arrow">→</div>
+          <div class="node"><div class="t">Clamp</div><div class="s">bounded control</div></div>
+          <div class="arrow">→</div>
+          <div class="node" style="border-color: rgba(255,177,61,.45)"><div class="t">Game</div><div class="s">Three.js</div></div>
+        </div>
+        <p class="lead reveal" style="--d: 1500; margin-top: 40px">
+          The game never receives a raw measurement — only a control. Framework-free, and covered by
+          27 unit tests.
+        </p>
+      </section>
+
+      <!-- 6 -->
+      <section class="scene" id="s6">
+        <div class="eyebrow reveal">Integration</div>
+        <h2 class="reveal" style="--d: 120">Electron needs a specific shape.</h2>
+        <div class="pipe reveal" style="--d: 480">
+          <div class="node"><div class="t">Main process</div><div class="s">SDK bind · metrics buffer</div></div>
+          <div class="arrow">⇄</div>
+          <div class="node"><div class="t">MessagePort</div><div class="s">camera frames</div></div>
+          <div class="arrow">⇄</div>
+          <div class="node"><div class="t">Renderer</div><div class="s">adapter → engine → game</div></div>
+        </div>
+        <ul class="plain reveal" style="--d: 1400; margin-top: 44px">
+          <li>Only the renderer entry is browser-safe — importing the package root on the renderer breaks the build.</li>
+          <li>One adapter module knows the SDK. Nothing else does.</li>
+          <li><span class="mono amber">contextIsolation: true</span>, <span class="mono amber">nodeIntegration: false</span>, and a narrowed preload API.</li>
+        </ul>
+      </section>
+
+      <!-- 7 -->
+      <section class="scene" id="s7">
+        <div class="eyebrow reveal">Consent and data handling</div>
+        <h2 class="reveal" style="--d: 120">Privacy was a design constraint.</h2>
+        <div class="cols" style="margin-top: 6px">
+          <div class="col reveal" style="--d: 460">
+            <ul class="plain">
+              <li>Camera sensing is opt-in, behind a dedicated consent screen</li>
+              <li>Never starts on launch — stop is always one click away</li>
+              <li>No frames, images, video or signal history stored</li>
+            </ul>
+          </div>
+          <div class="col reveal" style="--d: 1200">
+            <div class="card">
+              <div class="k">Stored locally</div>
+              <div class="v" style="font-size: 24px">Display settings only</div>
+              <div class="k" style="margin-top: 22px">Not requested</div>
+              <div class="v" style="font-size: 24px; color: var(--amber)">Facial expressions</div>
+              <div class="k" style="margin-top: 22px">Not offered</div>
+              <div class="v" style="font-size: 24px">Health or wellness score</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="scene" id="s8">
+        <div class="wordmark reveal">MIND<span>SIGNAL</span></div>
+        <div class="rule reveal" style="--d: 240"></div>
+        <div class="tagline reveal" style="--d: 340">Electron · React · TypeScript · Three.js · SmartSpectra</div>
+        <p class="lead reveal mono" style="--d: 760; margin-top: 46px; color: var(--accent)">
+          github.com/Senthil455/MindSignal
+        </p>
+        <p class="lead reveal" style="--d: 1040; margin-top: 10px">
+          Runs without a camera: demo signals are always labelled, never on by default.
+        </p>
+      </section>
+
+      <div class="bar"><i id="progress"></i></div>
+      <div class="hud">
+        <span>MIND<span style="color: #5ee7ff">SIGNAL</span> / explainer</span>
+        <span id="hud-index">01 / 08</span>
+      </div>
+    </div>
+
+    <script>
+      const scenes = Array.from(document.querySelectorAll(".scene"));
+      let timer = null;
+
+      window.showScene = (index) => {
+        scenes.forEach((scene, i) => scene.classList.toggle("active", i === index));
+        document.getElementById("hud-index").textContent =
+          String(index + 1).padStart(2, "0") + " / " + String(scenes.length).padStart(2, "0");
+        // restart reveal animations from a clean state
+        const current = scenes[index];
+        current.classList.remove("active");
+        void current.offsetWidth;
+        current.classList.add("active");
+        // progress bar sweep across the scene duration (set by the harness)
+        const bar = document.getElementById("progress");
+        bar.style.transition = "none";
+        bar.style.width = "0%";
+        requestAnimationFrame(() => {
+          const ms = Number(current.dataset.duration || 8000);
+          bar.style.transition = `width ${ms}ms linear`;
+          bar.style.width = "100%";
+        });
+        return current.textContent.slice(0, 40);
+      };
+      window.setSceneDuration = (index, ms) => {
+        scenes[index].dataset.duration = String(ms);
+      };
+      window.showScene(0);
+    </script>
+  </body>
+</html>

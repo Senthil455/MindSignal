@@ -159,11 +159,15 @@ More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 Full disclosure: [`docs/CONSENT_AND_DATA_HANDLING.md`](docs/CONSENT_AND_DATA_HANDLING.md),
 in-app under *Settings → Data handling details*.
 
-## Demo video
+## Video
 
-_Add the link here before submitting._ Target 2–3 minutes; the timed shot list is in
-[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). It must show a real live signal changing gameplay
-— never simulated values presented as live.
+`docs/video/mindsignal-explainer.mp4` — a 2:46 explainer: eight narration scenes on the design and
+engineering, then footage of the application running, then the repo card. It is built from this
+repository by `scripts/video/*` (no screen recorder, no editor); see [`docs/VIDEO.md`](docs/VIDEO.md).
+
+The sensing footage in it is **demo data, labelled on screen**. The challenge demo still needs a
+real live-signal shot from a machine with a camera and an API key — target 2–3 minutes, shot list in
+[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). Never present simulated values as live.
 
 Recommended screenshots to capture from the running app: title screen, consent screen, sensing
 setup with live values, the network map, Mission 02 mid-sweep, and the final transmission.
@@ -192,6 +196,7 @@ scripts             dev runner, esbuild + vite builds, smoke check
 | `docs/ARCHITECTURE.md` | Process model, module boundaries, state machine |
 | `docs/TEST_PLAN.md` | What was tested, how, and actual results |
 | `docs/DEMO_SCRIPT.md` | Timed shot list for the video |
+| `docs/VIDEO.md` | The built explainer video, how it is made, and what it cannot claim |
 | `docs/TROUBLESHOOTING.md` | Verified symptom → cause → fix table |
 | `docs/DECISIONS.md` | Engineering decision log |
 | `docs/SUBMISSION_DRAFT.md` | DEV post draft in the official template |

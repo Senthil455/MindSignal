@@ -1,0 +1,47 @@
+[
+  {
+    "id": "01-title",
+    "voice": "title",
+    "text": "MindSignal. The Last Signal. A game where the only input device is your body."
+  },
+  {
+    "id": "02-problem",
+    "voice": "body",
+    "text": "Most human-sensing demos are dashboards. A number, a sparkline, a confidence score. That proves the measurement works, but it does not make anyone feel anything, and it hints at the wrong idea: that the point is to extract a health metric from a stranger's face. So this inverts it."
+  },
+  {
+    "id": "03-game",
+    "voice": "body",
+    "text": "Five relay stations have gone dark, and the console no longer accepts a keyboard. It reads pulse, breathing and heart-rate variability from a webcam, through the Presage SmartSpectra SDK, and bends the machinery in response."
+  },
+  {
+    "id": "04-slow",
+    "voice": "body",
+    "text": "These signals are slow. Pulse is a twelve second average, and heart-rate variability updates slower still. So each one drives a bounded parameter: brightness, cadence, drift. And when a signal drops out, every control falls back to a mid-range default, so a dropout can never make a puzzle unwinnable."
+  },
+  {
+    "id": "05-engine",
+    "voice": "body",
+    "text": "Between the SDK and the game sits a small signal engine. Validation, smoothing, session-relative normalisation, then clamping. The game only ever receives a bounded control."
+  },
+  {
+    "id": "06-electron",
+    "voice": "body",
+    "text": "The SDK binds in Electron's main process, frames cross a message port, and only the renderer entry is browser-safe. Everything that knows about Presage lives in one adapter."
+  },
+  {
+    "id": "07-privacy",
+    "voice": "body",
+    "text": "Privacy was a design constraint, not a compliance chore. Camera access is opt-in, sensing never starts on launch, and stopping is one click away. Nothing from the camera is stored. Only display settings are."
+  },
+  {
+    "id": "08-close",
+    "voice": "body",
+    "text": "No health score, no stress estimate, no emotion inference. Facial expression metrics are deliberately not requested. It is a game, and the repository is public."
+  },
+  {
+    "id": "09-demo",
+    "voice": "body",
+    "text": "Here it is running. These are demo signals, labelled on screen, and never presented as SmartSpectra measurements."
+  }
+]
